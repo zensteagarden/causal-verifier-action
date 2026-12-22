@@ -9,9 +9,8 @@ inputs:
     description: "cek_ API key from POST /v1/accounts/signup or /v1/accounts/register. Store as a GitHub secret."
     required: true
   gateway-url:
-    description: "Causal verification gateway base URL."
-    required: false
-    default: "https://causal-engine-gateway.fly.dev"
+    description: "Causal verification gateway base URL. Required. There is no default gateway. Use one you operate or trust with the submitted source, tests and API key."
+    required: true
   source-path:
     description: "Python file to verify. If omitted on a pull_request, the first added/modified .py file vs github.base_ref is used."
     required: false

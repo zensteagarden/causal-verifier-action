@@ -88,9 +88,9 @@ async function loadJson(location) {
 
 async function cli(argv) {
   const args = Object.fromEntries(argv.slice(2).map((value, index, all) => value.startsWith("--") ? [value.slice(2), all[index + 1]] : null).filter(Boolean));
-  if (!args.receipt) throw new Error("usage: node verify-receipt.js --receipt FILE [--keys FILE_OR_HTTPS_URL] [--source FILE] [--tests FILE]");
+  if (!args.receipt || !args.keys) throw new Error("usage: node verify-receipt.js --receipt FILE --keys FILE_OR_HTTPS_URL [--source FILE] [--tests FILE]");
   const document = await loadJson(args.receipt);
-  const keys = await loadJson(args.keys || "https://causal-engine-gateway.fly.dev/.well-known/causal-verification-keys.json");
+  const keys = await loadJson(args.keys);
   const result = verifyReceipt(document, keys, {
     source: args.source ? fs.readFileSync(args.source, "utf8") : undefined,
     tests: args.tests ? fs.readFileSync(args.tests, "utf8") : undefined,

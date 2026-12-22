@@ -4,7 +4,9 @@ A GitHub Action for the Causal Verification Gate.
 
 It sends generated Python source and pytest tests to `POST /v1/verify`, then fails CI unless the verification gate passes.
 
-Live gateway: `https://causal-engine-gateway.fly.dev`
+**Gateway:** this Action has no default gateway. Set `gateway-url` to a verification gateway you operate or trust.
+
+The former hosted gateway at `causal-engine-gateway.fly.dev` was retired on 2026-12-22 and is no longer operated by this project. Do not send source, tests or API keys to that address. Releases up to v1.1.0 still default to it, so always set `gateway-url` explicitly.
 
 **Category:** trusted verification records for AI-generated software.
 
@@ -47,10 +49,10 @@ The public workflow reconstructed DSSE pre-authentication encoding and verified 
 Save a gateway response as `receipt.json`, then run:
 
 ```bash
-node verify-receipt.js --receipt receipt.json
+node verify-receipt.js --receipt receipt.json --keys keys.json
 ```
 
-The verifier fetches only the gateway's public Ed25519 keyset. For a completely disconnected check, save that keyset and pass `--keys keys.json`. Add `--source solution.py --tests test_solution.py` to prove that local files match the signed digests.
+The verifier needs the issuer's public Ed25519 keyset and has no built-in keyset address. Pass a saved keyset file, or an `https` URL you trust, with `--keys`. Add `--source solution.py --tests test_solution.py` to prove that local files match the signed digests.
 
 It prints `VALID`, `INVALID`, or `UNTRUSTED` and exits nonzero unless the DSSE signature, statement shape, key trust status, and any supplied file digests verify.
 
@@ -127,18 +129,19 @@ jobs:
       - uses: zensteagarden/causal-verifier-action@1a7c4f6e21f4218e78b6311b4df6811ae8790148
         with:
           api-key: ${{ secrets.CAUSAL_ENGINE_API_KEY }}
+          gateway-url: https://your-gateway.example
           source-path: solution.py
           test-path: test_solution.py
 ```
 
-The immutable Action commit above is the v1.1.0 release. Replace the example paths with the selected Python source and pytest outcome contract. `test-path` is required so a passing result proves declared behavior rather than syntax alone.
+Replace `https://your-gateway.example` with the gateway base URL provided for the pilot. Write the address in the workflow itself. The immutable Action commit above is the v1.1.0 release, which falls back to the retired address when `gateway-url` is empty. Replace the example paths with the selected Python source and pytest outcome contract. `test-path` is required so a passing result proves declared behavior rather than syntax alone.
 
 ## Inputs
 
 | Name | Required | Default | Description |
 | --- | --- | --- | --- |
 | `api-key` | yes | | `cek_` key privately provisioned for an accepted pilot. |
-| `gateway-url` | no | `https://causal-engine-gateway.fly.dev` | Gateway base URL. |
+| `gateway-url` | yes | | Gateway base URL. No default. Use a gateway you operate or trust. |
 | `source-path` | no | first changed `.py` on PR | Python file to verify. |
 | `test-path` | yes | | Pytest file defining the verification contract. |
 | `require-signed-receipt` | no | `true` | Reject missing, invalid, unknown-key, or revoked-key receipts. |
