@@ -9,6 +9,7 @@ const { spawn } = require("node:child_process");
 const test = require("node:test");
 
 const actionPath = path.resolve(__dirname, "..", "index.js");
+const recordFetchPath = path.resolve(__dirname, "..", "test-support", "record-fetch.js");
 
 function startServer() {
   const requests = [];
@@ -245,4 +246,18 @@ test("contract preflight can be explicitly disabled for compatibility", async (t
   assert.equal(result.code, 0);
   assert.equal(mock.requests.length, 1);
   assert.match(result.outputs, /preflight-status<<[^\n]+\nSKIPPED\n/);
+});
+
+test("missing gateway-url fails closed without sending the key or source anywhere", async () => {
+  const workspace = fixture();
+  const fetchLog = path.join(workspace, "fetch-attempts.txt");
+  const result = await invoke(workspace, "", "cek_fixture_no_gateway", {
+    NODE_OPTIONS: `--require ${JSON.stringify(recordFetchPath)}`,
+    FETCH_RECORD_PATH: fetchLog,
+  });
+
+  const attempts = fs.existsSync(fetchLog) ? fs.readFileSync(fetchLog, "utf8") : "";
+  assert.equal(attempts, "");
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /gateway-url/);
 });

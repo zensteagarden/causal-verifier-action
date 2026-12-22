@@ -1,7 +1,7 @@
 # Causal Verification API v1 Contract
 
 Status: MVP compatibility contract  
-Base URL: `https://causal-engine-gateway.fly.dev`
+Base URL: the gateway you set with `gateway-url`. The former hosted gateway at `causal-engine-gateway.fly.dev` was retired on 2026-12-22.
 
 This document defines the public behavior relied on by Causal Verify GitHub Action v1. It does not promise undocumented fields or internal implementation details.
 

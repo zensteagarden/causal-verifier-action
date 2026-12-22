@@ -7,6 +7,10 @@
 - Report privacy-safe finding codes and line numbers without printing submitted code.
 - Add frozen false-green, repaired-contract, and nearby-good regression controls.
 - Preserve an explicit compatibility escape hatch while enabling preflight by default.
+- Breaking: remove the hosted default gateway. `gateway-url` is now required, and the Action fails closed before any request when it is missing.
+- Breaking: `verify-receipt.js` now requires `--keys` and no longer fetches a keyset from a built-in address.
+- Retire `causal-engine-gateway.fly.dev` in the docs. The hosted gateway was shut down on 2026-12-22.
+- Proof workflows read the gateway from the repository variable `CAUSAL_GATEWAY_URL` and are skipped when it is not set.
 
 ## v1.1.0 — Trusted verification records
 

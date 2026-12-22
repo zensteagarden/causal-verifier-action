@@ -8,18 +8,23 @@ permissions:
 
 jobs:
   publish-receipt:
+    # No gateway address is built in. Set the repository variable
+    # CAUSAL_GATEWAY_URL to a gateway this project operates to run this proof.
+    if: ${{ vars.CAUSAL_GATEWAY_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Call the live gate and publish its signed receipt
         shell: python
+        env:
+          CAUSAL_GATEWAY_URL: ${{ vars.CAUSAL_GATEWAY_URL }}
         run: |
           import base64
           import json
           import os
           import urllib.request
 
-          base_url = "https://causal-engine-gateway.fly.dev"
+          base_url = os.environ["CAUSAL_GATEWAY_URL"].rstrip("/")
           signup = urllib.request.Request(
               f"{base_url}/v1/accounts/signup",
               data=json.dumps({"channel": "mcp"}).encode("utf-8"),

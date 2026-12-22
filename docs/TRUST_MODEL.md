@@ -35,6 +35,6 @@ Verification selects technical survivors. It does not approve product intent, me
 ## Live proof
 
 - [Public signed-gate workflow](https://github.com/zensteagarden/causal-verifier-action/actions/runs/32194578660)
-- [Permanent receipt](https://causal-engine-gateway.fly.dev/v1/receipts/584e716585172940c3670042c8e6c5bbe58d91181ecedddba01c03795864c6e8)
+- Receipt lookup: the hosted lookup address was retired with the hosted gateway on 2026-12-22. The receipt ID below is kept as a record.
 - Receipt ID: `584e716585172940c3670042c8e6c5bbe58d91181ecedddba01c03795864c6e8`
 - Signing key ID: `1d1b1c4b14b13dc9ee152bf918186620644e2d2a52eefadecdf71f72430ad4f8`

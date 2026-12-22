@@ -3,6 +3,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const crypto = require("crypto");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 const { pae, verifyReceipt } = require("../verify-receipt");
 
 function fixture() {
@@ -68,4 +72,26 @@ test("accepts padded standard base64 emitted by DSSE producers", () => {
   f.envelope.payload = Buffer.from(f.envelope.payload, "base64url").toString("base64");
   f.envelope.signatures[0].sig = Buffer.from(f.envelope.signatures[0].sig, "base64url").toString("base64");
   assert.equal(verifyReceipt(f.envelope, f.keyset).classification, "VALID");
+});
+
+test("CLI without --keys refuses to verify and fetches no keyset from the network", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "causal-verify-cli-"));
+  const receiptPath = path.join(dir, "receipt.json");
+  const fetchLog = path.join(dir, "fetch-attempts.txt");
+  fs.writeFileSync(receiptPath, JSON.stringify(fixture().envelope));
+
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--require", path.resolve(__dirname, "..", "test-support", "record-fetch.js"),
+      path.resolve(__dirname, "..", "verify-receipt.js"),
+      "--receipt", receiptPath,
+    ],
+    { encoding: "utf8", env: { ...process.env, FETCH_RECORD_PATH: fetchLog } }
+  );
+
+  const attempts = fs.existsSync(fetchLog) ? fs.readFileSync(fetchLog, "utf8") : "";
+  assert.equal(attempts, "");
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /--keys/);
 });

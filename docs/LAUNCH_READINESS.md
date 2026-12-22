@@ -24,7 +24,7 @@ No real credentials or proprietary source were used in release testing. The live
 
 ## Blocked on gateway source access
 
-These items require the repository and deployment configuration for `causal-engine-gateway.fly.dev`:
+These items require the repository and deployment configuration for the gateway service (formerly hosted at `causal-engine-gateway.fly.dev`, retired on 2026-12-22):
 
 - official installable MCP package
 - server-side rate limiting and abuse controls

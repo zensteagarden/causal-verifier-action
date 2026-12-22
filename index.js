@@ -5,7 +5,6 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const { verifyReceipt } = require("./verify-receipt");
 
-const DEFAULT_GATEWAY = "https://causal-engine-gateway.fly.dev";
 const DEFAULT_TIMEOUT_SECONDS = 120;
 const CONTRACT_PREFLIGHT_PATH = path.join(__dirname, "contract-preflight.py");
 
@@ -255,7 +254,14 @@ async function main() {
     fail("Missing input api-key. Register with POST /v1/accounts/signup and store the cek_ key as a GitHub secret.");
   }
 
-  const gateway = (getInput("gateway-url") || DEFAULT_GATEWAY).replace(/\/+$/, "");
+  const gateway = getInput("gateway-url").replace(/\/+$/, "");
+  if (!gateway) {
+    fail(
+      "Missing required input gateway-url. This Action has no default gateway. " +
+      "Set gateway-url to a verification gateway you operate or trust.",
+      apiKey
+    );
+  }
   let gatewayUrl;
   try {
     gatewayUrl = new URL(gateway);

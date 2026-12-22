@@ -20,6 +20,7 @@ An accepted installed pilot requires:
 - one selected Python source file
 - one pytest outcome contract
 - a `cek_` API key privately provisioned by the operator
+- the gateway base URL provided for the pilot
 
 Self-service email signup is paused during the controlled beta. The key is delivered privately only after the proof and installation scope are accepted.
 
@@ -79,11 +80,12 @@ jobs:
       - uses: zensteagarden/causal-verifier-action@1a7c4f6e21f4218e78b6311b4df6811ae8790148
         with:
           api-key: ${{ secrets.CAUSAL_ENGINE_API_KEY }}
+          gateway-url: https://your-gateway.example
           source-path: solution.py
           test-path: test_solution.py
 ```
 
-The immutable Action commit above is the v1.1.0 release.
+Replace `https://your-gateway.example` with the gateway base URL provided for the pilot. Write the address in the workflow itself. The immutable Action commit above is the v1.1.0 release, which falls back to a retired address when `gateway-url` is empty.
 
 ## 4. Run It
 
